@@ -10,11 +10,15 @@ from .schemas import Invoice, Receipt
 
 
 def parse_amount(text) -> Decimal | None:
-    """Turn a printed amount into a number: '1,234.56', '1.234,56', 'Rp 60.000', '$12', '-4.50'. None if unreadable."""
+    """Turn a printed amount into a number: '1,234.56', '1.234,56', 'Rp 60.000', '$12', '-4.50'. None if unreadable.
+
+    Receipts print discounts and refunds as '2.00-' or '(2.00)' as well as '-2.00'; all three are negative.
+    """
     if text is None:
         return None
-    s = re.sub(r"[^\d,.\-]", "", str(text))
-    neg = s.startswith("-")
+    raw = str(text).strip()
+    s = re.sub(r"[^\d,.\-]", "", raw)
+    neg = s.startswith("-") or s.endswith("-") or (raw.endswith(")") and "(" in raw)
     s = s.replace("-", "")
     if not re.search(r"\d", s):
         return None

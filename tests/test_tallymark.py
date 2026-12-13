@@ -96,6 +96,16 @@ def test_parse_amount_reads_short_decimals():
     assert str(parse_amount("1.234.567")) == "1234567"
 
 
+def test_parse_amount_reads_receipt_negatives():
+    assert str(parse_amount("2.00-")) == "-2.00"
+    assert str(parse_amount("(2.00)")) == "-2.00"
+    assert str(parse_amount("$ (1,250.00)")) == "-1250.00"
+    assert str(parse_amount("EUR 3,50-")) == "-3.50"
+    discounted = Receipt(items=[{"name": "Latte", "price": "4.50"}, {"name": "Member discount", "price": "0.50-"}],
+                         subtotal="4.00", total="4.00")
+    assert check(discounted) == []
+
+
 def test_checks_flag_numbers_that_disagree():
     good = Receipt(items=[{"name": "Latte", "price": "4.50"}, {"name": "Bagel", "price": "3.00"}],
                    subtotal="7.50", tax="0.38", total="7.88")
