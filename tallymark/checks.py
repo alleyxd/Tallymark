@@ -17,7 +17,8 @@ def parse_amount(text) -> Decimal | None:
     if text is None:
         return None
     raw = str(text).strip()
-    s = re.sub(r"[^\d,.\-]", "", raw)
+    # the dot in a currency abbreviation ('Rs.', 'Dhs.', 'Tk.') is not a decimal point
+    s = re.sub(r"[^\d,.\-]", "", re.sub(r"[^\W\d_]+\.", "", raw))
     neg = s.startswith("-") or s.endswith("-") or (raw.endswith(")") and "(" in raw)
     s = s.replace("-", "")
     if not re.search(r"\d", s):

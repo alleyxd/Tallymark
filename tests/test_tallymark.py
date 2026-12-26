@@ -87,6 +87,15 @@ def test_parse_amount_handles_common_formats():
     assert parse_amount("n/a") is None and parse_amount(None) is None
 
 
+def test_parse_amount_skips_dotted_currency_abbreviations():
+    assert str(parse_amount("Rs. 120")) == "120"
+    assert str(parse_amount("Dhs. 25.50")) == "25.50"
+    assert str(parse_amount("Tk. 1,200")) == "1200"
+    assert str(parse_amount("12.50 Rs.")) == "12.50"
+    assert str(parse_amount("Rp. 60.000")) == "60000"
+    assert str(parse_amount("$.99")) == "0.99"
+
+
 def test_parse_amount_reads_short_decimals():
     # thousands groups have three digits, so one or two digits after a single separator are decimals
     assert str(parse_amount("4.5")) == "4.5"
